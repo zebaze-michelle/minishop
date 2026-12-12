@@ -56,3 +56,16 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
+      - name: Démarrer le site
+        run: |
+          docker run -d --name shop -p 8080:8080 "$IMAGE:${{ github.sha }}"
+          sleep 3
+      - name: Tests de fumée et en-têtes de sécurité
+        run: |
+          curl --fail -s http://localhost:8080/healthz
+          curl --fail -s http://localhost:8080/ | grep -q "MiniShop"
+          curl --fail -s http://localhost:8080/contact.html | grep -q "Contact"
+          curl -sI http://localhost:8080/ | grep -i "content-security-policy"
+          curl -sI http://localhost:8080/ | grep -i "x-content-type-options: nosniff"
+          curl -sI http://localhost:8080/ | grep -i "x-frame-options"
+          ! curl -sI http://localhost:8080/ | grep -iE "^server: nginx/"
