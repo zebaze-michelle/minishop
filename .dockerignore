@@ -1,0 +1,9 @@
+.git
+.github
+node_modules
+package*.json
+.htmlvalidate.json
+.stylelintrc.json
+.gitignore
+.gitleaksignore
+README.md
